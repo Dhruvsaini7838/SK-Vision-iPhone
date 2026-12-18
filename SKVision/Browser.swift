@@ -240,7 +240,7 @@ struct ManagedDownload: Identifiable, Codable {
     let js="""
       const root=document.querySelector('article,main,[role=main]')||document.body;
       const clone=root.cloneNode(true);clone.querySelectorAll('script,style,nav,footer,form,input,textarea,select,button,iframe,[contenteditable],[hidden],[aria-hidden=true]').forEach(n=>n.remove());
-      return {title:document.title,text:(clone.textContent||'').replace(/\s+/g,' ').trim().slice(0,45000)};
+      return {title:document.title,text:(clone.textContent||'').replace(/\\s+/g,' ').trim().slice(0,45000)};
       """
     view.callAsyncJavaScript(js,arguments:[:],in:nil,in:.defaultClient){[weak self] result in
       guard let self,self.pageToken==token else{return}
