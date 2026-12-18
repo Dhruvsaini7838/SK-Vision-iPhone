@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import * as T from '../vendor/three.module.js';
+import {WorldSpace,WORLD_ACTIONS,WORLD_ZONES} from '../world-space.js';
+import {SpatialPlanner} from '../infinity-store.js';
+import {NativeJarvisClient} from '../native-jarvis.js';
+import {jarvisCommand} from '../voice.js';
+import fs from 'node:fs';
+const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+const planner=new SpatialPlanner(storage);
+assert.equal(planner.add(''),false);assert.ok(planner.add('Check browser playback'));assert.ok(planner.add('Plan tomorrow'));const id=planner.items[0].id;
+assert.ok(planner.toggle(id));const reloaded=new SpatialPlanner(storage);assert.equal(reloaded.items[0].done,true);reloaded.clearDone();assert.equal(reloaded.items.length,1);reloaded.remove(reloaded.items[0].id);assert.equal(new SpatialPlanner(storage).items.length,0);
+console.log('PASS XR9: planner add, toggle, reload, delete and clear completed');
+const posts=[],commands=[],states=[],timers=new Map();let next=0,now=1000;
+const mic=new NativeJarvisClient({post:(op,body)=>{posts.push([op,body]);return true},dispatch:(raw,parsed)=>{commands.push(parsed.command);return true},update:d=>states.push(d),now:()=>now,schedule:fn=>{timers.set(++next,fn);return next},cancel:id=>timers.delete(id)});
+mic.start('en-GB',true);const first=mic.requestId;mic.event({requestId:first,listening:true,state:'Listening'});mic.event({requestId:first,final:true,text:'open history'});assert.equal(commands.length,0);mic.event({requestId:first,final:true,text:'Hey Jarvis'});now+=1000;mic.event({requestId:first,final:true,text:'open history'});assert.deepEqual(commands,['nativeBrowser']);mic.start('en-GB',false);const second=mic.requestId;mic.event({requestId:first,stopped:true});assert.equal(mic.enabled,true);mic.event({requestId:second,listening:true});mic.event({requestId:second,final:true,text:'open tasks'});assert.deepEqual(commands,['nativeBrowser','tasks']);mic.event({requestId:second,error:'Permission denied'});assert.equal(mic.enabled,false);assert.match(mic.state,/denied/);
+mic.start();[...timers.values()].at(-1)();assert.match(mic.state,/No microphone response/);assert.equal(mic.enabled,false);
+console.log('PASS XR9: native mic wake gate, one-shot commands, stale request rejection, permissions and watchdog');
+const space=new WorldSpace(T,new T.Scene(),{document:null,storage,loadTextures:false});space.show(true);
+for(const id of ['district','apartment','workstation','cabin','theatre']){assert.ok(WORLD_ZONES.includes(id));assert.ok(space.go(id));assert.ok(space.targets.length>=3);assert.ok(space.targets.every(o=>WORLD_ACTIONS[o.userData.worldAction]));let n=0;space.zones.get(id).traverse(o=>{if(o.isMesh)n++});assert.ok(n>60,id+' mesh count '+n);space.update(.05)}
+space.go('apartment');space.interact('fireplace');space.interact('decor');space.interact('sunlight');const saved=new WorldSpace(T,new T.Scene(),{storage,document:null,loadTextures:false});assert.equal(saved.zone,'apartment');assert.equal(saved.fireOn,false);assert.equal(saved.dayIndex,1);assert.equal(saved.decorIndex,1);
+for(const name of ['walnut','marble','boucle','leather','brass','carpet'])for(const suffix of ['','-height'])assert.ok(fs.statSync(new URL('../materials/'+name+suffix+'.jpg',import.meta.url)).size>1000);
+console.log('PASS XR9: five new architecture zones, action targets, material files and saved object interactions');
+assert.equal(jarvisCommand('Hey Jarvis open apartment').query,'apartment');assert.equal(jarvisCommand('Hey Jarvis open history').query,'History');assert.equal(jarvisCommand('Hey Jarvis ask AI how is Saturn').command,'aiAsk');assert.equal(jarvisCommand('Hey Jarvis open tasks').command,'tasks');
+console.log('PASS XR9: new voice command routes');

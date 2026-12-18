@@ -1,0 +1,30 @@
+PASS: pinch arming, hysteresis, fresh frames, cancel; URL and voice parsing
+PASS: double tap requires matching target, timeout, no repeated click; recovery voice commands
+PASS: index shape geometry and two distinct, target-locked air clicks; no dwell, hold, stale frame or hand loss activation
+PASS: fresh-frame point-and-hold, movement and repeat lock, placement hold and explicit displacement
+PASS: 14 environment options, geometry creation, animation, batching and personal panorama
+PASS: all registered 3D game scenes, update/action/disposal, basket, bowling and escape scoring
+PASS: expanded Jarvis aliases, typed and wake-required commands
+PASS: secure media URL parsing, PeerTube source selection, Wikipedia API and reader pagination (mock responses)
+PASS: instance-specific PeerTube public video search and result filtering
+PASS: one-command completion, blocked mic recovery state and typed fallback with simulated recognition
+PASS: projected aim across different eye sizes, crystal selection, strike and hockey rails/goals
+PASS: phone routing, case-sensitive YouTube IDs and time, safe schemes, stream detection and eye alignment
+PASS: cinema voice aliases, matching calibration import, offline asset inventory and local helper checks
+PASS: VR title search, pagination, quota error, web links, key separation, result selection and voice navigation
+PASS: direct phone navigation, title routing, safe saves, removal and invalid URLs
+PASS: two-hand neutral grip, hand order, translation, steering direction, stale input and loss
+PASS XR8: match overs, wickets, scoring, opposition chase, victory
+PASS XR8: all four cricket formats, hitting and premium game lifecycle
+PASS XR8: eight studios, model cycling, rotate, zoom, saved designs and defensive network simulation
+PASS XR8: voice routing for games and studios
+PASS XR8: watch-party message validation
+PASS XR8.5: four lazy-built exclusive 3D rooms, actual doorway ray intersections, rotation and hidden targets
+PASS XR8.5: aquarium, lighting, celestial interaction and persisted zone/profile
+PASS XR8.5: practice, replay without scoring twice, style/difficulty, playable bowling innings and match completion
+PASS XR8.5: direct 3D piano keys, creator object rotation and defensive network interaction
+PASS XR8.5: sanctuary navigation, contextual world voice actions and search routing
+PASS XR9: planner add, toggle, reload, delete and clear completed
+PASS XR9: native mic wake gate, one-shot commands, stale request rejection, permissions and watchdog
+PASS XR9: five new architecture zones, action targets, material files and saved object interactions
+PASS XR9: new voice command routes
