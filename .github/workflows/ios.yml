@@ -16,7 +16,7 @@ jobs:
         run: SKV_PORTABLE_ONLY=1 bash Checks/verify-xr.sh
   iphone:
     needs: regression
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
