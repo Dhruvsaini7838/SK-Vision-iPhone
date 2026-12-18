@@ -1,0 +1,51 @@
+name: Build SK Vision XR 9.0
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run offline XR regression suite
+        run: SKV_PORTABLE_ONLY=1 bash Checks/verify-xr.sh
+  iphone:
+    needs: regression
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Swift routing
+        run: |
+          xcodebuild -version
+          xcrun swiftc SKVision/Routing.swift Checks/main.swift -o "$RUNNER_TEMP/routecheck"
+          "$RUNNER_TEMP/routecheck"
+      - name: Build Simulator
+        run: |
+          xcodebuild -project SKVision.xcodeproj -scheme SKVision -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/Derived" CODE_SIGNING_ALLOWED=NO build
+          APP="$RUNNER_TEMP/Derived/Build/Products/Debug-iphonesimulator/SKVision.app"
+          for f in index.html world-space.js infinity-worlds.js infinity-store.js native-jarvis.js materials/walnut.jpg cricket.js precision-games.js spatial-studio.js watch-party.js scenes/shudu_lake.jpg vendor/three.module.js; do
+            test -s "$APP/XR/$f"
+          done
+          test -s "$APP/PrivacyInfo.xcprivacy"
+      - name: Build unsigned iPhone IPA
+        run: |
+          xcodebuild -project SKVision.xcodeproj -scheme SKVision -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/Phone" \
+            CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/Export/Payload"
+          ditto "$RUNNER_TEMP/Phone/Build/Products/Release-iphoneos/SKVision.app" "$RUNNER_TEMP/Export/Payload/SKVision.app"
+          cd "$RUNNER_TEMP/Export"
+          ditto -c -k --keepParent Payload SK-Vision-XR9-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SK-Vision-XR9-device
+          path: ${{ runner.temp }}/Export/SK-Vision-XR9-unsigned.ipa
+          if-no-files-found: error
